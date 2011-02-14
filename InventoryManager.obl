@@ -1,0 +1,101 @@
+scn InventoryManagerScript
+
+short state
+short itemCount
+ref currentItem
+
+begin GameMode
+    ; Main inventory management logic
+    if (GetKeyPress 73) ; 'I' key
+        if (state == 0)
+            set state to 1
+            Call SortInventory
+        endif
+    endif
+end
+
+begin Function { SortInventory }
+    ; Sort player inventory by type
+    set itemCount to GetNumItems
+
+    ; Weapons
+    Call SortWeapons
+
+    ; Armor
+    Call SortArmor
+
+    ; Potions
+    Call SortPotions
+
+    ; Misc items
+    Call SortMisc
+
+    MessageBox "Inventory sorted!"
+end
+
+begin Function { SortWeapons }
+    ; Sort weapons by damage
+    set currentItem to GetInventoryObject 0
+
+    while (currentItem != 0)
+        if (GetObjectType currentItem == 40) ; Weapon
+            ; Sorting logic here
+        endif
+        set currentItem to GetInventoryObject 1
+    loop
+end
+
+begin Function { SortArmor }
+    ; Sort armor by rating
+    set currentItem to GetInventoryObject 0
+
+    while (currentItem != 0)
+        if (GetObjectType currentItem == 24) ; Armor
+            ; Sorting logic here
+        endif
+        set currentItem to GetInventoryObject 1
+    loop
+end
+
+begin Function { SortPotions }
+    ; Sort potions by effect
+    set currentItem to GetInventoryObject 0
+
+    while (currentItem != 0)
+        if (GetObjectType currentItem == 46) ; Potion
+            ; Sorting logic here
+        endif
+        set currentItem to GetInventoryObject 1
+    loop
+end
+
+begin Function { SortMisc }
+    ; Sort misc items by weight/value ratio
+    set currentItem to GetInventoryObject 0
+    float ratio
+
+    while (currentItem != 0)
+        if (GetObjectType currentItem == 52) ; Misc
+            set ratio to (GetWeight currentItem) / (GetGoldValue currentItem)
+            ; Sorting logic here
+        endif
+        set currentItem to GetInventoryObject 1
+    loop
+end
+
+begin Function { FilterLowValue }
+    ; Filter items with low weight/value ratio
+    set currentItem to GetInventoryObject 0
+    float ratio
+
+    while (currentItem != 0)
+        set ratio to (GetGoldValue currentItem) / (GetWeight currentItem)
+
+        if (ratio < 10)
+            ; Mark for removal or highlighting
+            MessageBox "Low value item found: %n", GetName currentItem
+        endif
+
+        set currentItem to GetInventoryObject 1
+    loop
+end
